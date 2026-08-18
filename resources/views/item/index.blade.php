@@ -3,6 +3,9 @@
 
 @section('content')
 
+<h1>search</h1>
+
+
 
 <div class = "items">
     @foreach($items as $i)

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Models\Item as item;
+use App\Models\Item;
 use Illuminate\Http\Request;
 
 class CategoryController extends Controller
@@ -14,7 +14,7 @@ class CategoryController extends Controller
     }
 
     public function item_by_category($id){
-        $items = item::where('category_id', $id)->get();
+        $items = Item::where('category_id', $id)->get();
         return view('item.index')->with("items", $items);
     }
 
@@ -34,7 +34,7 @@ class CategoryController extends Controller
     }
 
     public function edit($id){
-        $category = Category::findOrFail();
+        $category = Category::findOrFail($id);
         if ($category->user_id !== auth()->id()){
             return view('category.index');
         }
@@ -42,7 +42,7 @@ class CategoryController extends Controller
     }
 
     public function update($id, Request $request){
-        $data = $request->valudate([]);
+        $data = $request->validate([]);
 
         $category = new Category;
         $category->name= $data['name'];

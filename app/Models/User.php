@@ -34,7 +34,7 @@ class User extends Authenticatable
     }
 
     public function item(){
-        return $this->hasMany(item::class);
+        return $this->hasMany(Item::class);
     }
 
     public function order(){

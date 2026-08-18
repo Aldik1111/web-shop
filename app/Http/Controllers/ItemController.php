@@ -3,36 +3,36 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Models\Item as item;
+use App\Models\Item;
 use Illuminate\Http\Request;
 
 class ItemController extends Controller
 {
     public function index(){
-        $item = item::all();
+        $item = Item::all();
         return view('item.index')->with("items", $item);
     }
 
     public function my_items(){
-        $items = item::where("user_id", auth()->id())->get();
+        $items = Item::where("user_id", auth()->id())->get();
         return view('item.index')->with("items", $items);
     }
 
     public function show($id){
-        $items = item::findOrFail($id);
+        $items = Item::findOrFail($id);
         return view('item.show', compact('items'));
     }
 
     public function show_form(){
-        $this->authorize('create', item::class);
+        $this->authorize('create', Item::class);
         return view('item.create', [
-            'item' => new item(),
+            'item' => new Item(),
             'categories' => Category::all(),
         ]);
     }
 
     public function create(Request $request){
-        $this->authorize('create', item::class);
+        $this->authorize('create', Item::class);
         $data = $request->validate([
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
@@ -41,7 +41,7 @@ class ItemController extends Controller
             'price' => 'required|numeric',
             'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
-        $item = new item();
+        $item = new Item();
         $item->user_id = auth()->id();
         $item->category_id = $data['category_id'];
         $item->name = $data['name'];
@@ -62,9 +62,7 @@ class ItemController extends Controller
     public function edit(Item $item)
     {
         $this->authorize('update', $item);
-
         $categories = Category::all();
-
         return view('item.edit', compact('item', 'categories'));
     }
 
@@ -95,7 +93,7 @@ class ItemController extends Controller
     }
 
 
-    public function delete(item $item){
+    public function delete(Item $item){
         $this->authorize('delete', $item);
         $item->delete();
         return redirect()->route('item.index');

@@ -15,8 +15,8 @@ class Item extends Model
         return $this->BelongsTo(User::class);
     }
 
-    public function orderItem(){
-        return $this->hasMany(OrderItem::class);
+    public function order(){
+        return $this->hasMany(Order::class);
     }
 
     public $timestamps = false;

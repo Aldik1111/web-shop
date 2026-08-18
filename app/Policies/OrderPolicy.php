@@ -46,9 +46,16 @@ class OrderPolicy
         return $user->isStore() && $order->item->user_id === $user->id;
     }
 
+
+    public function delete_for_user(User $user, Order $order): bool
+    {
+        return $user->isUser() && $order->user_id === $user->id && $order->isCancelable();
+    }
+
+
     public function viewAsBuyer(User $user, Order $order): bool 
     {
-        return $order->user_id === $user->id();
+        return $order->user_id === $user->id;
     }
 
     /**

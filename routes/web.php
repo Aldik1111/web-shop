@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\itemController;
+use App\Http\Controllers\ItemController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -21,17 +21,17 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::get('/item', [itemController::class, 'index'])->name('item.index');
+Route::get('/item', [ItemController::class, 'index'])->name('item.index');
 
 Route::middleware('auth')->group(function(){
-    Route::get('/item/my', [itemController::class, 'my_items'])->name('item.my');
-    Route::get('/item/create', [itemController::class, 'show_form'])->name('item.create');
-    Route::post('/item/create', [itemController::class, 'create'])->name('item.store');
-    Route::get('/item/{item}/edit', [itemController::class, 'edit'])->name('item.edit');
-    Route::post('/item/{item}/edit', [itemController::class, 'update'])->name('item.edit');
-    Route::get('/item/{item}/delete', [itemController::class, 'delete'])->name('item.delete');
+    Route::get('/item/my', [ItemController::class, 'my_items'])->name('item.my');
+    Route::get('/item/create', [ItemController::class, 'show_form'])->name('item.create');
+    Route::post('/item/create', [ItemController::class, 'create'])->name('item.store');
+    Route::get('/item/{item}/edit', [ItemController::class, 'edit'])->name('item.edit');
+    Route::post('/item/{item}/edit', [ItemController::class, 'update'])->name('item.edit');
+    Route::get('/item/{item}/delete', [ItemController::class, 'delete'])->name('item.delete');
 });
-Route::get('/item/{id}', [itemController::class, 'show']) -> name('item.show');
+Route::get('/item/{id}', [ItemController::class, 'show']) -> name('item.show');
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/categories/{id}', [CategoryController::class, 'item_by_category'])->name('categories.show');
@@ -47,7 +47,6 @@ Route::middleware('auth')->group(function(){
 Route::middleware('auth')->group(function(){
     Route::get('/cart',[CartController::class, 'index']) -> name('cart.index');
     Route::post('cart/add/{id}', [CartController::class, 'add']) -> name('cart.add');
-    Route::get('/cart/{id}/delete',[CartController::class, 'delete']) -> name('cart.delete');
     Route::patch('/cart/{id}/increase', [CartController::class, 'increase']) -> name('cart.increase');
     Route::patch('/cart/{id}/decrease', [CartController::class, 'decrease']) -> name('cart.decrease');
 });
@@ -63,6 +62,8 @@ Route::middleware('auth')->group(function(){
 Route::middleware(['auth', 'role:store'])->group(function() {
     Route::get('/order/store', [OrderController::class, 'storeIndex'])-> name('order.store.index');
     Route::patch('/order/{id}/complete', [OrderController::class, 'complete'])->name('order.complete');
+    Route::patch('/order/{id}/processing', [OrderController::class, 'processing'])->name('order.processing');
+    Route::patch('/order/{id}/cancel', [OrderController::class, 'cancel'])->name('order.cancel');
 });
 
 require __DIR__.'/auth.php';

@@ -40,20 +40,42 @@
     <div class="cart-quantity">
 
         @if(auth()->user()->isUser())
-        <form method="GET"
-              action="{{ route('order.delete', $i->id) }}">
-            @csrf
-            <button type="submit" class="delete_order_button">Delete</button>
-        </form>
+            @if($i->isCancelable())
+            <form method="GET"
+                action="{{ route('order.delete', $i->id) }}">
+                @csrf
+                <button type="submit" class="delete_order_button">Delete</button>
+            </form>
+            @endif
         @endif
         
         @if(auth()->user()->isStore())
-        <form method="POST"
-              action="{{ route('order.complete', $i->id) }}">
-            @csrf
-            @method('PATCH')
-            <button type="submit" class="delete_order_button">complete</button>
-        </form>
+            @if($i->isPending())
+                <form method="POST"
+                    action="{{ route('order.processing', $i->id) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="delete_order_button">process</button>
+                </form>
+            @endif
+
+            @if($i->isProcessing())
+            <form method="POST"
+                action="{{ route('order.complete', $i->id) }}">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="delete_order_button">complete</button>
+            </form>
+            @endif
+
+            @if($i->isCancelable())
+            <form method="POST"
+                action="{{ route('order.cancel', $i->id) }}">
+                @csrf
+                @method('PATCH')
+                <button type="submit" class="delete_order_button">cancel</button>
+            </form>
+            @endif
         @endif
         
 

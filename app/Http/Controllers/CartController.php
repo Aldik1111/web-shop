@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cart;
-use App\Models\Item as item;
+use App\Models\Item;
+use Illuminate\Support\Facades\DB;
 
 
 class CartController extends Controller
@@ -20,63 +21,74 @@ class CartController extends Controller
 
 
     public function add($id){
-        $this->authorize('create', Cart::class);
-        $item = Item::findOrFail($id);
-        $user = auth()->user();
+        $result = DB::transaction(function () use ($id){
+            $this->authorize('create', Cart::class);
+            $item = Item::findOrFail($id);
+            $user = auth()->user();
 
-        $cartItem = Cart::where('item_id', $item->id)->where('user_id', $user->id)->first();
+            $cartItem = Cart::where('item_id', $item->id)->where('user_id', $user->id)->first();
 
-        if($item->stock>0){
+            if($item->stock<=0){return false; }
+
             $item->stock--;
             $item->save();
-        } else{
+            
+            if ($cartItem){
+                $cartItem->quantity++;
+                $cartItem->save();
+            } else {
+                Cart::create([
+                    'user_id' => $user->id,
+                    'item_id' => $item->id,
+                    'quantity' => 1,
+                ]);
+            }
+            return true;
+        });
+
+        if(!$result){
             return redirect()->back()->with('error', "This item to low");
         }
-        
-        if ($cartItem){
-            $cartItem->quantity++;
-            $cartItem->save();
-        } else {
-            Cart::create([
-                'user_id' => $user->id,
-                'item_id' => $item->id,
-                'quantity' => 1,
-                'per_price' => $item->price,
-            ]);
-        }
-
         
         return redirect()->back();
     }
 
     public function increase($id){
-        $this->authorize('create', Cart::class);
-        $cart = Cart::findOrFail($id);
-        $item = item::findOrFail($cart->item_id);
-        if($item->stock>0){
+        $cart = Cart::whereKey($id)->lockForUpdate()->firstOrFail();
+        $this->authorize('update', $cart);
+        $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
+        $result = DB::transaction(function () use ($cart,$item){
+            if($item->stock<=0){ return false; }
+
             $item->stock--;
             $item->save();
-        } else{
+
+            $cart->quantity++;
+            $cart->save();
+            return true;
+        });
+
+        if(!$result) {
             return redirect()->back()->with('error', "This item to low");
         }
-        $cart->quantity++;
-        $cart->save();
         return redirect()->back();
     }
 
     public function decrease($id){
-        $this->authorize('create', Cart::class);
-        $cart = cart::findOrFail($id);
-        $item = item::findOrFail($cart->item_id);
-        if ($cart->quantity > 1){
-            $cart->quantity--;
-            $cart->save();
-        }
-        else {
-            $cart->delete();
-        }
-        $item->stock++;
-        $item->save();
+        $cart = Cart::whereKey($id)->lockForUpdate()->firstOrFail();
+        $this->authorize('update', $cart);
+        $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
+        DB::transaction(function () use ($cart, $item){
+            if ($cart->quantity > 1){
+                $cart->quantity--;
+                $cart->save();
+            }
+            else {
+                $cart->delete();
+            }
+            $item->stock++;
+            $item->save();
+        });
         return redirect()->back();
     }
 
