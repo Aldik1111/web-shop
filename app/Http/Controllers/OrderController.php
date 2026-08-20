@@ -13,8 +13,8 @@ class OrderController extends Controller
     
     public function index(){
         $user = auth()->user();
-        $order = Order::where('user_id', $user->id)->get();
-        return view('order.index') -> with("orderItems", $order)->with('item');
+        $order = Order::where('user_id', $user->id)->with('item')->get();
+        return view('order.index') -> with("orderItems", $order);
     }
 
     public function storeIndex(){
@@ -118,24 +118,29 @@ class OrderController extends Controller
     }
 
     public function complete($id){
-        $order = order::findOrFail($id);
-        $this->authorize('update', $order);
-        $order->status = 'complete';
-        $order->save();
+        $order = Order::findOrFail($id);
+        if($order->isProcessing()){
+            $this->authorize('update', $order);
+            $order->status = 'complete';
+            $order->save();
+        }
         return redirect()->back();
     }
 
     public function processing($id){
         $order = Order::findOrFail($id);
-        $this->authorize('update', $order);
-        $order->status = "processing";
-        $order->save();
+        if($order->isPending()){
+            $this->authorize('update', $order);
+            $order->status = "processing";
+            $order->save();
+        }
         return redirect()->back();
     }
 
     public function cancel($id){
     $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
-    $this->authorize('update', $order);
+    if($order->isCancelable()){
+        $this->authorize('update', $order);
         DB::transaction(function () use ($order){
             $item = Item::whereKey($order->item_id)->lockForUpdate()->firstOrFail();
             $item->increment('stock', $order->quantity);
@@ -143,6 +148,7 @@ class OrderController extends Controller
             $order->status = "cancelled";
             $order->save();
         });
+    }
         return redirect()->back();
     }
 }

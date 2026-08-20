@@ -41,9 +41,10 @@
 
         @if(auth()->user()->isUser())
             @if($i->isCancelable())
-            <form method="GET"
-                action="{{ route('order.delete', $i->id) }}">
+            <form method="POST" action="{{ route('order.delete', $i->id) }}"
+                x-data="{submitting:false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
                 @csrf
+                @method('DELETE')
                 <button type="submit" class="delete_order_button">Delete</button>
             </form>
             @endif
@@ -51,8 +52,8 @@
         
         @if(auth()->user()->isStore())
             @if($i->isPending())
-                <form method="POST"
-                    action="{{ route('order.processing', $i->id) }}">
+                <form method="POST" action="{{ route('order.processing', $i->id) }}"
+                    x-data="{submitting:false}" @submit="if (submitting) $event.preventDefault();submitting = true">
                     @csrf
                     @method('PATCH')
                     <button type="submit" class="delete_order_button">process</button>
@@ -60,8 +61,8 @@
             @endif
 
             @if($i->isProcessing())
-            <form method="POST"
-                action="{{ route('order.complete', $i->id) }}">
+            <form method="POST" action="{{ route('order.complete', $i->id) }}"
+                x-data="{submitting: false}" @submit="if (submitting) $event.preventDefault(); submitting = true">
                 @csrf
                 @method('PATCH')
                 <button type="submit" class="delete_order_button">complete</button>
@@ -69,8 +70,8 @@
             @endif
 
             @if($i->isCancelable())
-            <form method="POST"
-                action="{{ route('order.cancel', $i->id) }}">
+            <form method="POST" action="{{ route('order.cancel', $i->id) }}"
+                x-data="{submitting: false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
                 @csrf
                 @method('PATCH')
                 <button type="submit" class="delete_order_button">cancel</button>

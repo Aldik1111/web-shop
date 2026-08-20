@@ -54,10 +54,10 @@ class CartController extends Controller
     }
 
     public function increase($id){
-        $cart = Cart::whereKey($id)->lockForUpdate()->firstOrFail();
-        $this->authorize('update', $cart);
-        $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
-        $result = DB::transaction(function () use ($cart,$item){
+        $result = DB::transaction(function () use ($id){
+            $cart = Cart::whereKey($id)->lockForUpdate()->firstOrFail();
+            $this->authorize('update', $cart);
+            $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
             if($item->stock<=0){ return false; }
 
             $item->stock--;
@@ -75,10 +75,10 @@ class CartController extends Controller
     }
 
     public function decrease($id){
-        $cart = Cart::whereKey($id)->lockForUpdate()->firstOrFail();
-        $this->authorize('update', $cart);
-        $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
-        DB::transaction(function () use ($cart, $item){
+        DB::transaction(function () use ($id){
+            $cart = Cart::whereKey($id)->lockForUpdate()->firstOrFail();
+            $this->authorize('update', $cart);
+            $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
             if ($cart->quantity > 1){
                 $cart->quantity--;
                 $cart->save();

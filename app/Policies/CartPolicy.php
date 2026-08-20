@@ -37,7 +37,7 @@ class CartPolicy
      */
     public function update(User $user, Cart $cart): bool
     {
-        return $user->isUser && $cart->user_id === $user->id;
+        return $user->isUser() && $cart->user_id === $user->id;
     }
 
     /**

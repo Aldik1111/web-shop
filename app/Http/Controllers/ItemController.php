@@ -9,12 +9,12 @@ use Illuminate\Http\Request;
 class ItemController extends Controller
 {
     public function index(){
-        $item = Item::all();
+        $item = Item::paginate(10);
         return view('item.index')->with("items", $item);
     }
 
     public function my_items(){
-        $items = Item::where("user_id", auth()->id())->get();
+        $items = Item::where("user_id", auth()->id())->paginate(10);
         return view('item.index')->with("items", $items);
     }
 
@@ -54,7 +54,7 @@ class ItemController extends Controller
         }
         $item->save();
 
-        return redirect()->route('item.index');
+        return redirect()->route('item.index')->with("success", "Item created! ");
     }
     
 

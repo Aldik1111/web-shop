@@ -14,7 +14,6 @@ class Order extends Model
         'quantity',
         'per_price',
     ];
-    public $timestamps = false;
 
     public function item(){
         return $this->belongsTo(Item::class);

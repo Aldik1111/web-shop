@@ -14,7 +14,7 @@ class CategoryController extends Controller
     }
 
     public function item_by_category($id){
-        $items = Item::where('category_id', $id)->get();
+        $items = Item::where('category_id', $id)->paginate(10);
         return view('item.index')->with("items", $items);
     }
 

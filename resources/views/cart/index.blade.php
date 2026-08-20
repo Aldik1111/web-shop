@@ -34,8 +34,8 @@
 
     <div class="cart-quantity">
 
-        <form method="POST"
-              action="{{ route('cart.decrease', $i->id) }}">
+        <form method="POST" action="{{ route('cart.decrease', $i->id) }}"
+            x-data="{submitting: false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
             @csrf
             @method('PATCH')
 
@@ -44,8 +44,8 @@
 
         <h2>{{ $i->quantity }}</h2>
 
-        <form method="POST"
-              action="{{ route('cart.increase', $i->id) }}">
+        <form method="POST" action="{{ route('cart.increase', $i->id) }}"
+            x-data="{submitting: false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
             @csrf
             @method('PATCH')
 
@@ -56,7 +56,8 @@
 
     <div class="cart-total">
         {{ $i->item->price * $i->quantity }} ₸<br/>
-        <form action={{route('order.addCart', $i->id)}} method="POST">
+        <form action={{route('order.addCart', $i->id)}} method="POST"
+            x-data="{submitting: false}" @submit="if (submitting) $event.preventDefault(); submitting = true">
             @csrf
             <button type="submit">Buy</button></form>
     </div>

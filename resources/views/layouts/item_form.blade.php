@@ -9,7 +9,8 @@
     @endif
 
     <h1>@yield('buttons')</h1>
-    <form action = "@yield('route')" method="POST" enctype="multipart/form-data">
+    <form action = "@yield('route')" method="POST" enctype="multipart/form-data"
+    x-data="{submitting: false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
         @csrf
         <label for="image">Image</label>
         <input type="file" placeholder="Input image" name ="image" id="image" value="{{ old('image', optional($item)->image) }}">
@@ -28,5 +29,5 @@
             @endforeach
         </select>
 
-        <button type=submit>@yield('button')</button>
+        <button type="submit">@yield('button')</button>
     </form>

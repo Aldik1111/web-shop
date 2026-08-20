@@ -22,11 +22,13 @@
     @if(auth()->user()?->isUser())
     <div>
         @if($items->stock>0)
-        <form action="{{route('cart.add', $items->id)}}" method = "POST">
+        <form action="{{route('cart.add', $items->id)}}" method = "POST"
+            x-data="{submitting:false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
             @csrf
             <button>Add to cart</button>
         </form>
-        <form action="{{route('order.add', $items->id)}}" method = "POST">
+        <form action="{{route('order.add', $items->id)}}" method = "POST"
+            x-data="{submitting: false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
             @csrf
             <button>Order now</button>
         </form>
@@ -39,8 +41,19 @@
         @can('update', $items)
             <div class="actions">
                 <H2> Its your item! </H2><br>
-                <small><a href = "{{ route('item.edit', $items->id) }}">update</a><br>
-                <a href = "{{ route('item.delete', $items->id) }}">delete</a></small>
+                <small>
+                    <form action="{{route('item.edit', $items->id)}}" method="GET">
+                    @csrf
+                        <button type="submit">edit</button>
+                    </form><br>
+
+
+                    <form action="{{route('item.delete', $items->id)}}" method="POST"
+                    x-data="{submitting:false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit">delete</button>
+                    </form></small>
             </div>
         @endcan
 

@@ -19,5 +19,4 @@ class Item extends Model
         return $this->hasMany(Order::class);
     }
 
-    public $timestamps = false;
 }

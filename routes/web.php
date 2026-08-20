@@ -28,21 +28,21 @@ Route::middleware('auth')->group(function(){
     Route::get('/item/create', [ItemController::class, 'show_form'])->name('item.create');
     Route::post('/item/create', [ItemController::class, 'create'])->name('item.store');
     Route::get('/item/{item}/edit', [ItemController::class, 'edit'])->name('item.edit');
-    Route::post('/item/{item}/edit', [ItemController::class, 'update'])->name('item.edit');
-    Route::get('/item/{item}/delete', [ItemController::class, 'delete'])->name('item.delete');
+    Route::post('/item/{item}/edit', [ItemController::class, 'update'])->name('item.update');
+    Route::delete('/item/{item}/delete', [ItemController::class, 'delete'])->name('item.delete');
 });
 Route::get('/item/{id}', [ItemController::class, 'show']) -> name('item.show');
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::get('/categories/{id}', [CategoryController::class, 'item_by_category'])->name('categories.show');
 
-Route::middleware('auth')->group(function(){
-    Route::get('/category/create',[CategoryController::class, 'show_form']) -> name('category.create');
-    Route::post('/category/create',[CategoryController::class, 'create']) -> name('category.store');
-    Route::get('/category/edit',[CategoryController::class, 'edit']) -> name('category.edit');
-    Route::post('/category/edit',[CategoryController::class, 'update']) -> name('category.edit');
-    Route::get('/category/delete',[CategoryController::class, 'delete']) -> name('category.delete');
-});
+// Route::middleware('auth')->group(function(){
+//     Route::get('/category/create',[CategoryController::class, 'show_form']) -> name('category.create');
+//     Route::post('/category/create',[CategoryController::class, 'create']) -> name('category.store');
+//     Route::get('/category/edit',[CategoryController::class, 'edit']) -> name('category.edit');
+//     Route::post('/category/edit',[CategoryController::class, 'update']) -> name('category.edit');
+//     Route::delete('/category/delete',[CategoryController::class, 'delete']) -> name('category.delete');
+// });
 
 Route::middleware('auth')->group(function(){
     Route::get('/cart',[CartController::class, 'index']) -> name('cart.index');
@@ -55,7 +55,7 @@ Route::middleware('auth')->group(function(){
     Route::get('/order', [OrderController::class, 'index'])-> name('order.index');
     Route::post('/order/{id}/add', [OrderController::class, 'add']) ->name('order.add');
     Route::post('/order/{id}/addcart', [OrderController::class, 'addCart']) ->name('order.addCart');
-    Route::get('/order/{id}/delete', [OrderController::class, 'delete'])->name('order.delete');
+    Route::delete('/order/{id}/delete', [OrderController::class, 'delete'])->name('order.delete');
 });
 
 
