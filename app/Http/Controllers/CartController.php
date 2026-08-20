@@ -47,10 +47,10 @@ class CartController extends Controller
         });
 
         if(!$result){
-            return redirect()->back()->with('error', "This item to low");
+            return redirect()->back()->with('error', "Item out of stock");
         }
         
-        return redirect()->back();
+        return redirect()->back()->with('success', "Cart created");
     }
 
     public function increase($id){
@@ -89,7 +89,7 @@ class CartController extends Controller
             $item->stock++;
             $item->save();
         });
-        return redirect()->back();
+        return redirect()->back()->with('success');
     }
 
 }

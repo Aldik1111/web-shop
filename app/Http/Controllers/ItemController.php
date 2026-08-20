@@ -89,13 +89,13 @@ class ItemController extends Controller
             $item->image = $path;
         }
         $item->save();
-        return redirect()->route('item.show', $item->id);
+        return redirect()->route('item.show', $item->id)->with('success', 'item updated');
     }
 
 
     public function delete(Item $item){
         $this->authorize('delete', $item);
         $item->delete();
-        return redirect()->route('item.index');
+        return redirect()->route('item.index')->with('success', 'Item deleted');
     }
 }

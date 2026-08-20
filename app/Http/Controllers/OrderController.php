@@ -65,7 +65,7 @@ class OrderController extends Controller
             return redirect()->back()->with('error', 'This item is out of stock');
         }
 
-        return redirect()->back();
+        return redirect()->back()->with('success', "Order created");
     }
 
     public function addCart($id){
@@ -99,7 +99,7 @@ class OrderController extends Controller
             }
             $cart->delete();
         });
-        return redirect()->back();
+        return redirect()->back()->with('success', "Order created");
     }
 
     public function delete($id){
@@ -114,7 +114,7 @@ class OrderController extends Controller
             $order->status = 'cancelled';
             $order->save();
         });
-        return redirect()->back();
+        return redirect()->back()->with('success', "Order deleted");
     }
 
     public function complete($id){
@@ -124,7 +124,7 @@ class OrderController extends Controller
             $order->status = 'complete';
             $order->save();
         }
-        return redirect()->back();
+        return redirect()->back()->with('success', "Order completed");
     }
 
     public function processing($id){
@@ -134,7 +134,7 @@ class OrderController extends Controller
             $order->status = "processing";
             $order->save();
         }
-        return redirect()->back();
+        return redirect()->back()->with('success', "Order processing");
     }
 
     public function cancel($id){
@@ -149,6 +149,6 @@ class OrderController extends Controller
             $order->save();
         });
     }
-        return redirect()->back();
+        return redirect()->back()->with('success', "Order cancelled");
     }
 }
