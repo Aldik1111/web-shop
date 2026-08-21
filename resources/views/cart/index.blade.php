@@ -3,10 +3,13 @@
 
 @section('content')
 
-<div class = "cart">
+@if($cart->isEmpty())
+Nothing here
+@else
+<div class="cart" id="cart">
     @foreach($cart as $i)
 
-    <a href="{{route('item.show', $i->item->id)}}">
+    <a class="cart-item-link" href="{{route('item.show', $i->item->id)}}">
         <div class="cart-item">
 
     <div class="cart-image">
@@ -14,7 +17,7 @@
              alt="{{ $i->item->name }}">
     </div>
     </a>
-    <a href="{{route('item.show', $i->item->id)}}">
+    <a class="cart-item-link" href="{{route('item.show', $i->item->id)}}">
 
     <div class="cart-info">
         <h2 class="cart-name">
@@ -34,38 +37,42 @@
 
     <div class="cart-quantity">
 
-        <form method="POST" action="{{ route('cart.decrease', $i->id) }}"
+        <form class="inline-form qty-form" method="POST" action="{{ route('cart.decrease', $i->id) }}"
             x-data="{submitting: false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
             @csrf
             @method('PATCH')
 
-            <button type="submit" class="cart-button">−</button>
+            <button type="submit" class="qty-btn">−</button>
         </form>
 
-        <h2>{{ $i->quantity }}</h2>
+        <h2 class="qty-value">{{ $i->quantity }}</h2>
 
-        <form method="POST" action="{{ route('cart.increase', $i->id) }}"
+        <form class="inline-form qty-form" method="POST" action="{{ route('cart.increase', $i->id) }}"
             x-data="{submitting: false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
             @csrf
             @method('PATCH')
 
-            <button type="submit" class="cart-button">+</button>
+            <button type="submit" class="qty-btn">+</button>
         </form>
 
     </div>
 
     <div class="cart-total">
         {{ $i->item->price * $i->quantity }} ₸<br/>
-        <form action={{route('order.addCart', $i->id)}} method="POST"
+        <form class="inline-form cart-buy-form" action={{route('order.addCart', $i->id)}} method="POST"
             x-data="{submitting: false}" @submit="if (submitting) $event.preventDefault(); submitting = true">
             @csrf
-            <button type="submit">Buy</button></form>
+            <button class="btn btn-buy" type="submit">Buy</button></form>
     </div>
 
 
 </div>
     @endforeach
     {{$sum}}
-    Buy all
+    <form action="{{ route('order.cartAll') }}" method="POST">
+        @csrf
+        <button type='submit'>Buy All</button>
+    </form>
 </div>
+@endif
 @endsection

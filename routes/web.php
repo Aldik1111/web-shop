@@ -22,6 +22,8 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/item', [ItemController::class, 'index'])->name('item.index');
+Route::get('/item/search', [ItemController::class, 'search'])->name('item.search');
+Route::get('/item/sort', [ItemController::class, 'sort'])->name('item.sort');
 
 Route::middleware('auth')->group(function(){
     Route::get('/item/my', [ItemController::class, 'my_items'])->name('item.my');
@@ -55,6 +57,7 @@ Route::middleware('auth')->group(function(){
     Route::get('/order', [OrderController::class, 'index'])-> name('order.index');
     Route::post('/order/{id}/add', [OrderController::class, 'add']) ->name('order.add');
     Route::post('/order/{id}/addcart', [OrderController::class, 'addCart']) ->name('order.addCart');
+    Route::post('/order/cart', [OrderController::class, 'cartAll']) ->name('order.cartAll');
     Route::delete('/order/{id}/delete', [OrderController::class, 'delete'])->name('order.delete');
 });
 
@@ -67,3 +70,4 @@ Route::middleware(['auth', 'role:store'])->group(function() {
 });
 
 require __DIR__.'/auth.php';
+ 

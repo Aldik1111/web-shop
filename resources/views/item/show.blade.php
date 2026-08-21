@@ -2,35 +2,35 @@
 @section('title', 'Items')
 
 @section('content')
-<div class="show_item">
+<div class="show_item" id="item-detail">
     @if(session('error'))
-        <div>
+        <div class="show-alert">
             {{session('error')}}
             
         </div>
     @endif
     <div class="item_image">
-        <img src="{{ asset('storage/' . $items->image) }}" alt="{{ $items->name }}">
+        <img class="item-detail-photo" src="{{ asset('storage/' . $items->image) }}" alt="{{ $items->name }}">
     </div>
     <div class="item_info">
-        <h1> {{ $items -> name }}</h1>
-        <p> {{ $items -> description }}</p>
-        <h3> {{ $items -> price }}</h3>
-        <strong><p> {{ $items -> stock }}</p></strong>
+        <h1 class="item-title"> {{ $items -> name }}</h1>
+        <p class="item-desc"> {{ $items -> description }}</p>
+        <h3 class="item-price"> {{ $items -> price }}</h3>
+        <strong><p class="item-stock"> {{ $items -> stock }}</p></strong>
     </div>
 
     @if(auth()->user()?->isUser())
-    <div>
+    <div class="item-buy-actions">
         @if($items->stock>0)
-        <form action="{{route('cart.add', $items->id)}}" method = "POST"
+        <form class="inline-form item-action-form" action="{{route('cart.add', $items->id)}}" method = "POST"
             x-data="{submitting:false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
             @csrf
-            <button>Add to cart</button>
+            <button class="btn btn-cart">Add to cart</button>
         </form>
-        <form action="{{route('order.add', $items->id)}}" method = "POST"
+        <form class="inline-form item-action-form" action="{{route('order.add', $items->id)}}" method = "POST"
             x-data="{submitting: false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
             @csrf
-            <button>Order now</button>
+            <button class="btn btn-order">Order now</button>
         </form>
         @endif
     </div>
@@ -40,19 +40,19 @@
     @auth
         @can('update', $items)
             <div class="actions">
-                <H2> Its your item! </H2><br>
+                <H2 class="item-owner-title"> Its your item! </H2><br>
                 <small>
-                    <form action="{{route('item.edit', $items->id)}}" method="GET">
+                    <form class="inline-form item-action-form" action="{{route('item.edit', $items->id)}}" method="GET">
                     @csrf
-                        <button type="submit">edit</button>
+                        <button class="btn btn-edit" type="submit">edit</button>
                     </form><br>
 
 
-                    <form action="{{route('item.delete', $items->id)}}" method="POST"
+                    <form class="inline-form item-action-form" action="{{route('item.delete', $items->id)}}" method="POST"
                     x-data="{submitting:false}" @submit="if (submitting) $event.preventDefault(); submitting=true">
                         @csrf
                         @method('DELETE')
-                        <button type="submit">delete</button>
+                        <button class="btn btn-delete" type="submit">delete</button>
                     </form></small>
             </div>
         @endcan

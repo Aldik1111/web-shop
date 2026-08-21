@@ -2,9 +2,9 @@
 @section('title', 'Categories')
 
 @section('content')
-<div class="categories">
+<div class="categories" id="categories">
     @foreach ($categories as $category)
-    <a href={{route('categories.show', $category->id)}}>
+    <a class="category-link" href={{route('categories.show', $category->id)}}>
     <div class="category">
         <h1> {{$category->name}} </h1>
         <h3> {{$category->description }} </h3>

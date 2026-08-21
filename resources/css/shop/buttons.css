@@ -1,0 +1,153 @@
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 22px;
+    border: none;
+    border-radius: var(--shop-radius-sm);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--shop-transition), transform 0.1s ease, box-shadow var(--shop-transition);
+}
+
+.btn:hover {
+    box-shadow: var(--shop-shadow);
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-primary,
+.btn-cart,
+.btn-edit,
+.edit {
+    background: var(--shop-accent);
+}
+
+.btn-primary:hover,
+.btn-cart:hover,
+.btn-edit:hover,
+.edit:hover {
+    background: var(--shop-accent-hover);
+}
+
+.btn-order,
+.btn-buy {
+    background: var(--shop-success);
+}
+
+.btn-order:hover,
+.btn-buy:hover {
+    background: var(--shop-success-hover);
+}
+
+.btn-delete,
+.delete,
+.delete_order_button,
+.order-btn-delete,
+.order-btn-cancel {
+    background: var(--shop-danger);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-delete:hover,
+.delete:hover,
+.delete_order_button:hover,
+.order-btn-delete:hover,
+.order-btn-cancel:hover {
+    background: var(--shop-danger-hover);
+}
+
+.order-btn-process,
+.delete_order_button.order-btn-process {
+    background: var(--shop-warning);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+
+.order-btn-process:hover,
+.delete_order_button.order-btn-process:hover {
+    background: var(--shop-warning-hover);
+}
+
+.order-btn-complete,
+.delete_order_button.order-btn-complete {
+    background: var(--shop-success);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+}
+
+.order-btn-complete:hover,
+.delete_order_button.order-btn-complete:hover {
+    background: var(--shop-success-hover);
+}
+
+.delete_order_button,
+.order-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background var(--shop-transition), transform 0.1s ease;
+}
+
+.delete_order_button:active,
+.order-btn:active {
+    transform: scale(0.97);
+}
+
+.qty-btn,
+.cart-quantity .cart-button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    margin: 0;
+    border: 1px solid var(--shop-border);
+    border-radius: 8px;
+    background: var(--shop-surface);
+    color: var(--shop-text);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--shop-transition), border-color var(--shop-transition);
+}
+
+.qty-btn:hover,
+.cart-quantity .cart-button:hover {
+    background: var(--shop-accent-soft);
+    border-color: var(--shop-accent);
+    color: var(--shop-accent);
+}
+
+.cart-button {
+    margin-top: 10px;
+    padding: 14px;
+    border: none;
+    border-radius: var(--shop-radius-sm);
+    background: var(--shop-accent);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--shop-transition), transform var(--shop-transition);
+}
+
+.cart-button:hover {
+    background: var(--shop-accent-hover);
+}
+
+.cart-button:active {
+    transform: scale(0.98);
+}

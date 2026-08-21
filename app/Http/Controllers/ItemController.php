@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 class ItemController extends Controller
 {
     public function index(){
-        $item = Item::paginate(10);
+        $item = Item::orderBy('name', 'asc')->paginate(10);
         return view('item.index')->with("items", $item);
     }
 
@@ -23,7 +23,25 @@ class ItemController extends Controller
         return view('item.show', compact('items'));
     }
 
-    public function show_form(){
+    public function search(Request $request){
+        $search = $request->search;
+        $items = Item::where('name', 'LIKE', '%'.$search.'%')->paginate(10)->withQueryString();
+        return view('item.index')->with(["items"=> $items, 'search'=>$search]);
+    }
+
+    public function sort(Request $request){
+        $query = Item::query();
+        if ($request->sort === 'price_asc'){
+            $query->orderBy('price', 'asc');
+        }
+        if ($request->sort === 'price_desc'){
+            $query->orderBy('price', 'desc');
+        }
+        $items = $query->paginate(10);
+        return view('item.index')->with('items', $items);
+    }
+
+    public function show_form(){    
         $this->authorize('create', Item::class);
         return view('item.create', [
             'item' => new Item(),

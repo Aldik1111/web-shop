@@ -102,6 +102,35 @@ class OrderController extends Controller
         return redirect()->back()->with('success', "Order created");
     }
 
+    public function cartAll(){
+        $this->authorize("create", Order::class);
+        $user = auth()->user();
+        DB::transaction(function () use ($user){
+            $cartItems = Cart::where("user_id", $user->id)->lockForUpdate()->get();
+            foreach($cartItems as $cart) {
+                $order=Order::where('item_id', $cart->id)->where('user_id', $user->id)->where('status', 'pending')->first();
+                $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
+                if($order){
+                    $order->quantity+=$cart->quantity();
+                    $order->total_price= $order->quantity * $order->per_price;
+                    $order->save;
+                } else {
+                    $order = Order::create([
+                        'user_id' => $user->id,
+                        'item_id' => $item->id,
+                        'quantity' => $cart->quantity,
+                        'per_price' => $item->price,
+                        'total_price' => $cart-> quantity * $item->price,
+                        'status' => 'pending',
+                    ]);
+                }
+                $cart->delete();
+            }
+        });
+        return redirect()->route("order.index")->with('success', "Order created, cart deleted");
+
+    }
+
     public function delete($id){
         $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
         $this->authorize('delete_for_user', $order);

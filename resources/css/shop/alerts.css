@@ -1,0 +1,30 @@
+.error-block {
+    background: #fef2f2;
+    border-left: 4px solid var(--shop-danger);
+    color: #991b1b;
+    padding: 14px 18px;
+    margin: 0 auto 24px;
+    border-radius: var(--shop-radius-sm);
+    max-width: 640px;
+}
+
+.error-block ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.error-block li {
+    margin: 4px 0;
+}
+
+.show-alert,
+.cart-error {
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border-radius: var(--shop-radius-sm);
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 15px;
+}

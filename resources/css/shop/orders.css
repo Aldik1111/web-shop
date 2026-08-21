@@ -1,0 +1,33 @@
+.orders .cart-item,
+.order-item {
+    align-items: start;
+}
+
+.order-meta {
+    white-space: normal;
+    font-weight: 500;
+    line-height: 1.7;
+    font-size: 14px;
+    color: var(--shop-muted);
+}
+
+.order-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+}
+
+.order-action-form,
+.orders .cart-quantity form {
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    max-width: none;
+    border: none;
+}
+
+@media (max-width: 800px) {
+    .order-actions {
+        grid-column: 2;
+    }
+}

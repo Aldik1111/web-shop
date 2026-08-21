@@ -1,0 +1,22 @@
+:root {
+    --shop-font: Figtree, ui-sans-serif, system-ui, sans-serif;
+    --shop-accent: #2563eb;
+    --shop-accent-hover: #1d4ed8;
+    --shop-accent-soft: #eff6ff;
+    --shop-success: #16a34a;
+    --shop-success-hover: #15803d;
+    --shop-warning: #d97706;
+    --shop-warning-hover: #b45309;
+    --shop-danger: #dc2626;
+    --shop-danger-hover: #b91c1c;
+    --shop-text: #111827;
+    --shop-muted: #6b7280;
+    --shop-border: #e5e7eb;
+    --shop-surface: #ffffff;
+    --shop-bg: #f3f4f6;
+    --shop-radius: 14px;
+    --shop-radius-sm: 8px;
+    --shop-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    --shop-shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.14);
+    --shop-transition: 0.2s ease;
+}
