@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Item;
 use App\Models\User;
+use App\Models\Order;
 use Illuminate\Auth\Access\Response;
 
 class ItemPolicy
@@ -54,7 +55,10 @@ class ItemPolicy
      */
     public function delete(User $user, Item $item): bool
     {
-        return $user->id === $item->user_id;
+        return $user->isStore() && $user->id === $item->user_id
+        && !Order::where('item_id', $item->id)
+                ->whereIn('status', ['processing', 'pending'])
+                ->exists();
     }
 
     /**

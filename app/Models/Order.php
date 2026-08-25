@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\HasStatus;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
-class Order extends Model
+class Order extends Model implements HasStatus
 {
     protected $fillable = [
         'user_id',
@@ -33,5 +35,17 @@ class Order extends Model
 
     public function isCancelable(): bool {
         return in_array($this->status, ["pending", "processing"]);
+    }
+
+    #[Override]
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    #[Override]
+    public function isActive(): bool
+    {
+        return $this->status === 'processing';
     }
 }

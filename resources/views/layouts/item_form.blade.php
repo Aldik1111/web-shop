@@ -19,13 +19,13 @@
         <label class="form-label" for="description">Description</label>
         <input class="form-input" type="text" placeholder="Input description" name ="description" id="description" value="{{ old('description', optional($item)->description)}}">
         <label class="form-label" for="price">Price</label>
-        <input class="form-input" type="number" placeholder="Input price" name ="price" id="price"  value="{{ old('description', optional($item)->price)}}">    
+        <input class="form-input" type="number" placeholder="Input price" name ="price" id="price"  value="{{ old('price', optional($item)->price)}}">    
         <label class="form-label" for="stock">Stock</label>
-        <input class="form-input" type="number" placeholder="Input stock" name ="stock" id="stock"  value="{{ old('description', optional($item)->stock)}}">
+        <input class="form-input" type="number" placeholder="Input stock" name ="stock" id="stock"  value="{{ old('stock', optional($item)->stock)}}">
 
         <select class="form-select" name="category_id">
             @foreach ($categories as $category)
-                <option value = {{$category->id}}> {{ $category->name}} </option>           
+                <option value = {{$category->id}} @selected(old('category_id', $item->category_id ?? null) == $category->id)> {{ $category->name}} </option>           
             @endforeach
         </select>
 

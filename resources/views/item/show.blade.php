@@ -3,12 +3,7 @@
 
 @section('content')
 <div class="show_item" id="item-detail">
-    @if(session('error'))
-        <div class="show-alert">
-            {{session('error')}}
-            
-        </div>
-    @endif
+
     <div class="item_image">
         <img class="item-detail-photo" src="{{ asset('storage/' . $items->image) }}" alt="{{ $items->name }}">
     </div>

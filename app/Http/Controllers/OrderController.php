@@ -29,15 +29,12 @@ class OrderController extends Controller
 
 
     public function add($id){
-        $this->authorize('create', Order::class);
-        $user = auth()->user();
-
-        $result = DB::transaction(function () use ($id, $user) {
-
+        $result = DB::transaction(function () use ($id) {
             $item = Item::whereKey($id)->lockForUpdate()->firstOrFail();
+            $this->authorize('create', [Order::class, $item]);
+            $user = auth()->user();
 
             if ($item->stock<=0) { return false; }
-
             $order = Order::where('item_id', $item->id)
                 ->where('user_id', $user->id)
                 ->where('status', 'pending')
@@ -69,11 +66,11 @@ class OrderController extends Controller
     }
 
     public function addCart($id){
-        $this->authorize('create', Order::class);
         $user = auth()->user();
         DB::transaction(function () use ($id, $user){
             $cart = Cart::findOrFail($id);
             $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
+            $this->authorize('create', [Order::class, $item]);
             if ($cart->user_id !== $user->id){
                 abort(403);
             }
@@ -103,17 +100,19 @@ class OrderController extends Controller
     }
 
     public function cartAll(){
-        $this->authorize("create", Order::class);
         $user = auth()->user();
         DB::transaction(function () use ($user){
             $cartItems = Cart::where("user_id", $user->id)->lockForUpdate()->get();
             foreach($cartItems as $cart) {
-                $order=Order::where('item_id', $cart->id)->where('user_id', $user->id)->where('status', 'pending')->first();
                 $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
+                $this->authorize("create", [Order::class, $item]);
+
+                $order=Order::where('item_id', $item->id)->where('user_id', $user->id)->where('status', 'pending')->lockForUpdate()->first();
+
                 if($order){
-                    $order->quantity+=$cart->quantity();
+                    $order->quantity+=$cart->quantity;
                     $order->total_price= $order->quantity * $order->per_price;
-                    $order->save;
+                    $order->save();
                 } else {
                     $order = Order::create([
                         'user_id' => $user->id,
@@ -128,14 +127,12 @@ class OrderController extends Controller
             }
         });
         return redirect()->route("order.index")->with('success', "Order created, cart deleted");
-
     }
 
     public function delete($id){
-        $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
-        $this->authorize('delete_for_user', $order);
-
-        DB::transaction(function () use ($order){
+        DB::transaction(function () use ($id){
+            $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
+            $this->authorize('delete_for_user', $order);
             $item = Item::whereKey($order->item_id)->lockForUpdate()->firstOrFail();
             $item->increment('stock', $order->quantity);
             $item->save();
@@ -147,7 +144,7 @@ class OrderController extends Controller
     }
 
     public function complete($id){
-        $order = Order::findOrFail($id);
+        $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
         if($order->isProcessing()){
             $this->authorize('update', $order);
             $order->status = 'complete';
@@ -157,7 +154,7 @@ class OrderController extends Controller
     }
 
     public function processing($id){
-        $order = Order::findOrFail($id);
+        $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
         if($order->isPending()){
             $this->authorize('update', $order);
             $order->status = "processing";
@@ -167,11 +164,13 @@ class OrderController extends Controller
     }
 
     public function cancel($id){
-    $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
+    $order = Order::whereKey($id)->firstOrFail();
+    
     if($order->isCancelable()){
+        $item = Item::whereKey($order->item_id)->lockForUpdate()->firstOrFail();
+        $order->lockForUpdate();
         $this->authorize('update', $order);
-        DB::transaction(function () use ($order){
-            $item = Item::whereKey($order->item_id)->lockForUpdate()->firstOrFail();
+        DB::transaction(function () use ($order, $item){
             $item->increment('stock', $order->quantity);
             $item->save();
             $order->status = "cancelled";

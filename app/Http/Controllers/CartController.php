@@ -22,8 +22,8 @@ class CartController extends Controller
 
     public function add($id){
         $result = DB::transaction(function () use ($id){
-            $this->authorize('create', Cart::class);
-            $item = Item::whereKey($id)->lockForUpdate()->FindOrFail();
+            $item = Item::whereKey($id)->lockForUpdate()->FirstOrFail();
+            $this->authorize('create', [Cart::class, $item]);
             $user = auth()->user();
 
             $cartItem = Cart::where('item_id', $item->id)->where('user_id', $user->id)->lockForUpdate()->first();

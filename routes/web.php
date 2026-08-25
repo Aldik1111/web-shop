@@ -22,8 +22,6 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/item', [ItemController::class, 'index'])->name('item.index');
-Route::get('/item/search', [ItemController::class, 'search'])->name('item.search');
-Route::get('/item/sort', [ItemController::class, 'sort'])->name('item.sort');
 
 Route::middleware('auth')->group(function(){
     Route::get('/item/my', [ItemController::class, 'my_items'])->name('item.my');

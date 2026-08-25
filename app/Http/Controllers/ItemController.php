@@ -2,15 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\HasStatus;
 use App\Models\Category;
 use App\Models\Item;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ItemController extends Controller
 {
-    public function index(){
-        $item = Item::orderBy('name', 'asc')->paginate(10);
-        return view('item.index')->with("items", $item);
+    public function index(Request $request){
+
+        $query = Item::query()->where('status', 'active');
+
+        if ($request->filled('search')){
+            $query->where('name', 'LIKE', '%'.$request->search.'%'); 
+        }
+        if ($request->sort === 'price_asc'){
+            $query->orderBy('price', 'asc');
+        }
+        else if ($request->sort === 'price_desc'){
+            $query->orderBy('price', 'desc');
+        } else {
+            $query->orderBy('name', 'asc');
+        }
+
+        $item = $query->paginate(10)->withQueryString();
+        return view('item.index')->with(["items"=> $item, 'search'=> $request->search]);
     }
 
     public function my_items(){
@@ -19,26 +37,8 @@ class ItemController extends Controller
     }
 
     public function show($id){
-        $items = Item::findOrFail($id);
+        $items = Item::where('status', 'active')->findOrFail($id);
         return view('item.show', compact('items'));
-    }
-
-    public function search(Request $request){
-        $search = $request->search;
-        $items = Item::where('name', 'LIKE', '%'.$search.'%')->paginate(10)->withQueryString();
-        return view('item.index')->with(["items"=> $items, 'search'=>$search]);
-    }
-
-    public function sort(Request $request){
-        $query = Item::query();
-        if ($request->sort === 'price_asc'){
-            $query->orderBy('price', 'asc');
-        }
-        if ($request->sort === 'price_desc'){
-            $query->orderBy('price', 'desc');
-        }
-        $items = $query->paginate(10);
-        return view('item.index')->with('items', $items);
     }
 
     public function show_form(){    
@@ -55,8 +55,8 @@ class ItemController extends Controller
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
             'description' => 'required|string',
-            'stock' => 'required|integer',
-            'price' => 'required|numeric',
+            'stock' => 'required|integer|min:0',
+            'price' => 'required|numeric|min:0',
             'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
         $item = new Item();
@@ -91,8 +91,8 @@ class ItemController extends Controller
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
             'description' => 'required|string',
-            'stock' => 'required|integer',
-            'price' => 'required|numeric',
+            'stock' => 'required|integer|min:0',
+            'price' => 'required|numeric|min:0',
             'image' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
@@ -103,6 +103,9 @@ class ItemController extends Controller
         $item->stock = $data['stock'];
         
         if ($request->hasFile('image')){
+            if($item->image){
+                Storage::disk('public')->delete($item->image);
+            }
             $path = $request->file('image')->store('items', 'public');
             $item->image = $path;
         }
@@ -112,8 +115,16 @@ class ItemController extends Controller
 
 
     public function delete(Item $item){
-        $this->authorize('delete', $item);
-        $item->delete();
-        return redirect()->route('item.index')->with('success', 'Item deleted');
+        try{
+            $this->authorize('delete', $item);
+            // Storage::disk('public')->delete($item->image);
+            $item->status = 'passive';
+            $item->save();
+            return redirect()->route('item.index')->with('success', 'Item deleted');
+        } catch (AuthorizationException $e) {
+            return redirect()->back()->with('error', "You cannot delete this item now.");
+        }
     }
+
+
 }

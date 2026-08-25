@@ -4,18 +4,15 @@
 @section('content')
 
 
-<form class="search-form" id="catalog-search-form" action="{{route("item.search")}}" method="GET">
+<form class="search-form" id="catalog-search-form" action="{{route("item.index")}}" method="GET">
     <input class="search-input" type="search" name="search" id="catalog-search" value="{{$search ?? ''}}"
     onsearch="if (this.value === '') window.location='{{route('item.index')}}'">
-    <input class="search-submit" type="submit" value="Search">
-</form>
 
-<form action="{{route("item.sort")}}" method="GET">
     <select name="sort" id="sort">
         <option value="price_asc">Price asc</option>
         <option value="price_desc">Price desc</option>
     </select>
-    <button type="submit">Sort</button>
+    <button type="submit">Apply</button>
 </form>
 
 @if($items->isEmpty())

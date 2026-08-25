@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Order;
 use App\Models\User;
+use App\Models\Item;
 use Illuminate\Auth\Access\Response;
 
 class OrderPolicy
@@ -33,9 +34,9 @@ class OrderPolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user): bool
+    public function create(User $user, Item $item): bool
     {
-        return $user->isUser();
+        return $user->isUser() && $item->status === "active";
     }
 
     /**

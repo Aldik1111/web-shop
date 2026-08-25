@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\HasStatus;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
-class Item extends Model
+class Item extends Model implements HasStatus
 {
     protected $fillable = ['category_id', 'name', 'description', 'stock', 'price', 'image'];
     public function category(){
@@ -19,4 +21,16 @@ class Item extends Model
         return $this->hasMany(Order::class);
     }
 
+    #[Override]
+    public function getStatus(): string
+    {
+        
+        return $this->status;
+    }
+    
+    #[Override]
+    public function isActive(): bool
+    {
+        return $this->status ==='active';
+    }
 }
