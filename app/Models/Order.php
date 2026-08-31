@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\HasStatus;
+use App\OrderStatus;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 
@@ -17,6 +18,12 @@ class Order extends Model implements HasStatus
         'per_price',
     ];
 
+    protected function casts():array {
+        return [
+            'status' => OrderStatus::class,
+        ];
+    }
+
     public function item(){
         return $this->belongsTo(Item::class);
     }
@@ -26,26 +33,37 @@ class Order extends Model implements HasStatus
     }
 
     public function isPending(): bool{
-        return $this->status === "pending";
+        return $this->status->isPending();
     }
 
     public function isProcessing(): bool {
-        return $this->status ===  "processing";
+        return $this->status->isProcessing();
     }
 
     public function isCancelable(): bool {
-        return in_array($this->status, ["pending", "processing"]);
+        return $this->status->isCancelable();
     }
 
     #[Override]
     public function getStatus(): string
     {
-        return $this->status;
+        return $this->status->value;
     }
 
     #[Override]
     public function isActive(): bool
     {
-        return $this->status === 'processing';
+        return $this->status->isProcessing();
+    }
+
+    public static function createForm(User $user, Item $item, int $quantity): static {
+        return static::create([
+            'user_id' => $user->id,
+            'item_id' => $item->id,
+            'quantity' => $quantity,
+            'per_price' => $item->price,
+            'total_price' => $item->price * $quantity,
+            'status' => OrderStatus::Pending,
+        ]);
     }
 }

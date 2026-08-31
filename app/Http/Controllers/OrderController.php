@@ -6,10 +6,13 @@ use App\Models\Cart;
 use App\Models\Item;
 
 use App\Models\Order;
+use App\OrderSerivceInterface;
+use App\OrderStatus;
 use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
+    public function __construct(private OrderSerivceInterface $orderService){}
     
     public function index(){
         $user = auth()->user();
@@ -29,125 +32,62 @@ class OrderController extends Controller
 
 
     public function add($id){
-        $result = DB::transaction(function () use ($id) {
-            $item = Item::whereKey($id)->lockForUpdate()->firstOrFail();
-            $this->authorize('create', [Order::class, $item]);
-            $user = auth()->user();
+        $item = Item::findOrFail($id);
+        $this->authorize('create', [Order::class, $item]);
 
-            if ($item->stock<=0) { return false; }
-            $order = Order::where('item_id', $item->id)
-                ->where('user_id', $user->id)
-                ->where('status', 'pending')
-                ->first();
-
-            $item->decrement('stock');
-            if ($order){
-                $order->quantity++;
-                $order->total_price = $order->quantity * $order->per_price;
-                $order->save();
-            } else {
-                $order = Order::create([
-                    'user_id' =>$user->id,
-                    'item_id' => $item->id,
-                    'quantity' => 1,
-                    'per_price' => $item->price,
-                    'total_price' => $item->price,
-                    'status' => 'pending',
-                    ]);
-            }
-            return true;
-        });
-
-        if (!$result) {
+        try {
+            $this->orderService->createSingle(auth()->user(), $item, 1);
+        } catch (\RuntimeException $e){
             return redirect()->back()->with('error', 'This item is out of stock');
         }
-
         return redirect()->back()->with('success', "Order created");
     }
 
     public function addCart($id){
         $user = auth()->user();
-        DB::transaction(function () use ($id, $user){
-            $cart = Cart::findOrFail($id);
-            $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
-            $this->authorize('create', [Order::class, $item]);
-            if ($cart->user_id !== $user->id){
-                abort(403);
-            }
+        $cart = Cart::findOrFail($id);
+        $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
+        $this->authorize('create', [Order::class, $item]);
 
-            $order = Order::where('item_id', $item->id)
-                ->where('user_id', $user->id)
-                ->where('status', 'pending')    
-                ->first();
-
-            if ($order){
-                $order->quantity+= $cart->quantity;
-                $order->total_price =  $order->quantity * $order->per_price;
-                $order->save();
-            } else {
-                $order = Order::create([
-                    'user_id' =>$user->id,
-                    'item_id' => $item->id,
-                    'quantity' => $cart->quantity,
-                    'per_price' => $item->price,
-                    'total_price' => $item->price * $cart->quantity,
-                    'status' => 'pending',
-                    ]);
-            }
-            $cart->delete();
-        });
+        try {
+            $this->orderService->createFormCartItem($user, $cart);
+        } catch (\RuntimeException $e) {
+            return redirect()->back()->with('error', 'Fail when order create');
+        }
         return redirect()->back()->with('success', "Order created");
     }
 
     public function cartAll(){
         $user = auth()->user();
-        DB::transaction(function () use ($user){
-            $cartItems = Cart::where("user_id", $user->id)->lockForUpdate()->get();
-            foreach($cartItems as $cart) {
-                $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
-                $this->authorize("create", [Order::class, $item]);
-
-                $order=Order::where('item_id', $item->id)->where('user_id', $user->id)->where('status', 'pending')->lockForUpdate()->first();
-
-                if($order){
-                    $order->quantity+=$cart->quantity;
-                    $order->total_price= $order->quantity * $order->per_price;
-                    $order->save();
-                } else {
-                    $order = Order::create([
-                        'user_id' => $user->id,
-                        'item_id' => $item->id,
-                        'quantity' => $cart->quantity,
-                        'per_price' => $item->price,
-                        'total_price' => $cart-> quantity * $item->price,
-                        'status' => 'pending',
-                    ]);
-                }
-                $cart->delete();
+        $cartItems = Cart::where("user_id", $user->id)->lockForUpdate()->get();
+        foreach($cartItems as $cart) {
+            $this->authorize("create", [Order::class, $cart->item]);
+            try {
+                $this->orderService->createFormCart($user);
+            } catch (\RuntimeException $e) {
+                return redirect()->back()->with('error', 'Failed create from cart');
             }
-        });
+        }
         return redirect()->route("order.index")->with('success', "Order created, cart deleted");
     }
 
     public function delete($id){
-        DB::transaction(function () use ($id){
-            $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
-            $this->authorize('delete_for_user', $order);
-            $item = Item::whereKey($order->item_id)->lockForUpdate()->firstOrFail();
-            $item->increment('stock', $order->quantity);
-            $item->save();
-            
-            $order->status = 'cancelled';
-            $order->save();
-        });
+        $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
+        $this->authorize('delete_for_user', $order);
+        try {
+            $this->orderService->cancel($order);
+        } catch (\RuntimeException $e) {
+            return redirect()->back()->with('error', 'Fail');
+        }
         return redirect()->back()->with('success', "Order deleted");
     }
+
 
     public function complete($id){
         $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
         if($order->isProcessing()){
             $this->authorize('update', $order);
-            $order->status = 'complete';
+            $order->status = OrderStatus::Complete;
             $order->save();
         }
         return redirect()->back()->with('success', "Order completed");
@@ -157,7 +97,7 @@ class OrderController extends Controller
         $order = Order::whereKey($id)->lockForUpdate()->firstOrFail();
         if($order->isPending()){
             $this->authorize('update', $order);
-            $order->status = "processing";
+            $order->status = OrderStatus::Processing;
             $order->save();
         }
         return redirect()->back()->with('success', "Order processing");
@@ -165,18 +105,13 @@ class OrderController extends Controller
 
     public function cancel($id){
     $order = Order::whereKey($id)->firstOrFail();
+    $this->authorize('update', $order);
     
-    if($order->isCancelable()){
-        $item = Item::whereKey($order->item_id)->lockForUpdate()->firstOrFail();
-        $order->lockForUpdate();
-        $this->authorize('update', $order);
-        DB::transaction(function () use ($order, $item){
-            $item->increment('stock', $order->quantity);
-            $item->save();
-            $order->status = "cancelled";
-            $order->save();
-        });
+    try {
+        $this->orderService->cancel($order);
+    } catch (\RuntimeException $e) {
+        return redirect()->back()->with('error', 'Fail');
     }
-        return redirect()->back()->with('success', "Order cancelled");
+    return redirect()->back()->with('success', "Order cancelled");
     }
 }

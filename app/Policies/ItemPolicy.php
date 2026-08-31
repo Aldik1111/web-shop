@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Item;
 use App\Models\User;
 use App\Models\Order;
+use App\OrderStatus;
 use Illuminate\Auth\Access\Response;
 
 class ItemPolicy
@@ -57,7 +58,7 @@ class ItemPolicy
     {
         return $user->isStore() && $user->id === $item->user_id
         && !Order::where('item_id', $item->id)
-                ->whereIn('status', ['processing', 'pending'])
+                ->whereIn('status', [OrderStatus::Processing, OrderStatus::Pending])
                 ->exists();
     }
 
