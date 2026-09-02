@@ -6,13 +6,12 @@ use App\Models\Cart;
 use App\Models\Item;
 
 use App\Models\Order;
-use App\OrderSerivceInterface;
+use App\OrderServiceInterface;
 use App\OrderStatus;
-use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
-    public function __construct(private OrderSerivceInterface $orderService){}
+    public function __construct(private OrderServiceInterface $orderService){}
     
     public function index(){
         $user = auth()->user();
@@ -38,7 +37,7 @@ class OrderController extends Controller
         try {
             $this->orderService->createSingle(auth()->user(), $item, 1);
         } catch (\RuntimeException $e){
-            return redirect()->back()->with('error', 'This item is out of stock');
+            return redirect()->back()->with('error', $e->getMessage());
         }
         return redirect()->back()->with('success', "Order created");
     }
@@ -50,9 +49,9 @@ class OrderController extends Controller
         $this->authorize('create', [Order::class, $item]);
 
         try {
-            $this->orderService->createFormCartItem($user, $cart);
+            $this->orderService->createFromCartItem($user, $cart);
         } catch (\RuntimeException $e) {
-            return redirect()->back()->with('error', 'Fail when order create');
+            return redirect()->back()->with('error', $e->getMessage());
         }
         return redirect()->back()->with('success', "Order created");
     }
@@ -62,11 +61,12 @@ class OrderController extends Controller
         $cartItems = Cart::where("user_id", $user->id)->lockForUpdate()->get();
         foreach($cartItems as $cart) {
             $this->authorize("create", [Order::class, $cart->item]);
-            try {
-                $this->orderService->createFormCart($user);
-            } catch (\RuntimeException $e) {
-                return redirect()->back()->with('error', 'Failed create from cart');
-            }
+        }
+
+        try {
+            $this->orderService->createFromCart($user);
+        } catch (\RuntimeException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
         }
         return redirect()->route("order.index")->with('success', "Order created, cart deleted");
     }
@@ -77,7 +77,7 @@ class OrderController extends Controller
         try {
             $this->orderService->cancel($order);
         } catch (\RuntimeException $e) {
-            return redirect()->back()->with('error', 'Fail');
+            return redirect()->back()->with('error', $e->getMessage());
         }
         return redirect()->back()->with('success', "Order deleted");
     }
@@ -110,7 +110,7 @@ class OrderController extends Controller
     try {
         $this->orderService->cancel($order);
     } catch (\RuntimeException $e) {
-        return redirect()->back()->with('error', 'Fail');
+        return redirect()->back()->with('error', $e->getMessage());
     }
     return redirect()->back()->with('success', "Order cancelled");
     }

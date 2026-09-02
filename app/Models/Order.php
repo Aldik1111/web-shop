@@ -56,7 +56,7 @@ class Order extends Model implements HasStatus
         return $this->status->isProcessing();
     }
 
-    public static function createForm(User $user, Item $item, int $quantity): static {
+    public static function createFrom(User $user, Item $item, int $quantity): static {
         return static::create([
             'user_id' => $user->id,
             'item_id' => $item->id,

@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
-use App\OrderSerivceInterface;
+use App\OrderServiceInterface;
 use App\OrderService;
+use App\CartServiceInterface;
+use App\CartService;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -13,7 +15,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(OrderSerivceInterface::class, OrderService::class);
+        $this->app->bind(OrderServiceInterface::class, OrderService::class);
+        $this->app->bind(CartServiceInterface::class, CartService::class);
     }
 
     /**
