@@ -4,10 +4,17 @@ namespace App;
 
 use App\Models\Cart;
 use App\Models\Item;
-
 use App\Models\Order;
 use App\Models\User;
+
 use App\OrderServiceInterface;
+
+
+use App\Exceptions\OutOfStockException;
+use App\Exceptions\CartDoesNotBelongToUserException;
+use App\Exceptions\ItLacksBalanceException;
+use App\Exceptions\OrderNotCancelableException;
+use App\Models\Transactions;
 use Illuminate\Support\Facades\DB;
 use Override;
 
@@ -19,10 +26,14 @@ class OrderService implements OrderServiceInterface
     {
         return DB::transaction(function () use ($user, $item, $quantity) {
             $item = Item::whereKey($item -> id)->lockForUpdate()->firstOrFail();
-
+            $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+            $store = User::whereKey($item->user_id)->lockForUpdate()->firstOrFail();
             if ($item->stock < $quantity) { 
-                 throw new \RuntimeException('out of stock'); 
+                 throw new OutOfStockException(); 
                 }
+            else if ($user->money < $item->price * $quantity) {
+                throw new ItLacksBalanceException();
+            }
             $order = Order::where('item_id', $item->id)
                 ->where('user_id', $user->id)
                 ->where('status', OrderStatus::Pending)
@@ -36,6 +47,18 @@ class OrderService implements OrderServiceInterface
             } else {
                 $order = Order::createFrom($user, $item, $quantity);
             }
+            Transactions::create([
+                'sender_id' => $user->id,
+                'recepient_id' => $store->id,
+                'order_id' => $order->id,
+                'type' => 'payment',
+                'amount' => $item->price * $quantity,
+            ]); 
+            $user->money -= $item->price;
+            $store->money += $item->price;
+            $user->save();
+            $store->save();
+
             return $order;
         });
     }
@@ -43,8 +66,14 @@ class OrderService implements OrderServiceInterface
     public function convertCartLine(User $user, Cart $cart): void
     {
         $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
+        $user = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+        $store = User::whereKey($item->user_id)->lockForUpdate()->firstOrFail();
+        
         if ($cart->user_id !== $user->id){
-            throw new \RuntimeException('cart does not delong to user');
+            throw new CartDoesNotBelongToUserException();
+        }
+        else if ($user->money < $item->price * $cart->quantity) {
+            throw new ItLacksBalanceException();
         }
 
         $order = Order::where('item_id', $item->id)
@@ -60,6 +89,17 @@ class OrderService implements OrderServiceInterface
         } else {
             $order = Order::createFrom($user, $item, $cart->quantity);
         }
+        Transactions::create([
+            'sender_id' => $user->id,
+            'recepient_id' => $store->id,
+            'order_id' => $order->id,
+            'type' => 'payment',
+            'amount' => $item->price,
+        ]); 
+        $user->money -= $item->price;
+        $user->save();
+        $store->money += $item->price;
+        $store->save();
         $cart->delete();
     }
 
@@ -67,6 +107,7 @@ class OrderService implements OrderServiceInterface
     public function createFromCartItem(User $user, Cart $cart): void
     {
         DB::transaction(function () use ($user, $cart){
+            $user = Item::whereKey($user->id)->lockForUpdate()->firstOrFail();
             $this->convertCartLine($user, $cart);
         });   
     }
@@ -87,18 +128,33 @@ class OrderService implements OrderServiceInterface
     #[Override]
     public function cancel(Order $order): void{
         DB::transaction(function () use ($order){
-                $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
-                $item = Item::whereKey($order->item_id)->lockForUpdate()->firstOrFail();
-                if ($order->isCancelable()){
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            $item = Item::whereKey($order->item_id)->lockForUpdate()->firstOrFail();
+            $user = User::whereKey($order->user_id)->lockForUpdate()->firstOrFail();
+            $store = User::whereKey($item->user_id)->lockForUpdate()->firstOrFail();
 
-                    $item->increment('stock', $order->quantity);
-                    $item->save();
+            if ($order->isCancelable()){
 
-                    $order->status = OrderStatus::Cancelled;
-                    $order->save();
-                } else {
-                    throw new \RuntimeException('You cant cancel this order');
-                }
+                $item->increment('stock', $order->quantity);
+                $item->save();
+
+                $order->status = OrderStatus::Cancelled;
+                $order->save();
+            } else {
+                throw new OrderNotCancelableException();
+            }
+
+            Transactions::create([
+                'sender_id' => $store->id,
+                'recepient_id' => $user->id,
+                'order_id' => $order->id,
+                'type' => 'refund',
+                'amount' => $item->price,
+            ]); 
+            $user->money += $item->price * $order->quantity;
+            $user->save();
+            $store->money -=$item->price * $order->quantity;
+            $store->save();
         });
     }
 }

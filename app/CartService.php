@@ -6,6 +6,7 @@ use App\Models\Item;
 use App\Models\User;
 
 use App\CartServiceInterface;
+use App\Exceptions\OutOfStockException;
 use Illuminate\Support\Facades\DB;
 use Override;
 
@@ -19,7 +20,7 @@ class CartService implements CartServiceInterface
             $cartItem = Cart::where('item_id', $item->id)->where('user_id', $user->id)->lockForUpdate()->first();
 
             if($item->stock<=0){
-                throw new \RuntimeException('Item out of stock');
+                throw new OutOfStockException();
             }
 
             $item->stock--;
@@ -45,7 +46,7 @@ class CartService implements CartServiceInterface
             $cart = Cart::whereKey($cart->id)->lockForUpdate()->firstOrFail();
             $item = Item::whereKey($cart->item_id)->lockForUpdate()->firstOrFail();
             if($item->stock<=0){ 
-                throw new \RuntimeException('Item out of stock');
+                throw new OutOfStockException();
             }
 
             $item->stock--;

@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Cart;
 use App\Models\User;
 use App\Models\Item;
+use App\ItemStatus;
 use Illuminate\Auth\Access\Response;
 
 class CartPolicy
@@ -30,7 +31,7 @@ class CartPolicy
      */
     public function create(User $user, Item $item): bool
     {
-        return $user->isUser() && $item->status === "active";
+        return $user->isUser() && $item->status->isActive();
     }
 
     /**

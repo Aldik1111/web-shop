@@ -36,7 +36,7 @@ class OrderPolicy
      */
     public function create(User $user, Item $item): bool
     {
-        return $user->isUser() && $item->status === "active";
+        return $user->isUser() && $item->status->isActive();
     }
 
     /**

@@ -3,12 +3,20 @@
 namespace App\Models;
 
 use App\HasStatus;
+use App\ItemStatus;
 use Illuminate\Database\Eloquent\Model;
 use Override;
 
 class Item extends Model implements HasStatus
 {
     protected $fillable = ['category_id', 'name', 'description', 'stock', 'price', 'image'];
+
+    protected function casts():array{
+        return [
+            'status' => ItemStatus::class,
+        ];
+    }
+
     public function category(){
         return $this->BelongsTo(Category::class);
     }
@@ -25,12 +33,12 @@ class Item extends Model implements HasStatus
     public function getStatus(): string
     {
         
-        return $this->status;
+        return $this->status->value;
     }
     
     #[Override]
     public function isActive(): bool
     {
-        return $this->status ==='active';
+        return $this->status->isActive();
     }
 }

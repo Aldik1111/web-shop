@@ -41,6 +41,14 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    public function sendTransactions(){
+        return $this->hasMany(Transactions::class, 'sender_id');
+    }
+
+    public function receivedTransactions(){
+        return $this->hasMany(Transactions::class, 'recepient_id');
+    }
+
     public function isAdmin(): bool {
         return $this->role === UserRole::Admin;
     }

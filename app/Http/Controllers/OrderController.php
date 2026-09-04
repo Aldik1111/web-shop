@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\DomainException;
 use App\Models\Cart;
 use App\Models\Item;
 
@@ -36,7 +37,7 @@ class OrderController extends Controller
 
         try {
             $this->orderService->createSingle(auth()->user(), $item, 1);
-        } catch (\RuntimeException $e){
+        } catch (DomainException $e){
             return redirect()->back()->with('error', $e->getMessage());
         }
         return redirect()->back()->with('success', "Order created");
@@ -50,7 +51,7 @@ class OrderController extends Controller
 
         try {
             $this->orderService->createFromCartItem($user, $cart);
-        } catch (\RuntimeException $e) {
+        } catch (DomainException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
         return redirect()->back()->with('success', "Order created");
@@ -65,7 +66,7 @@ class OrderController extends Controller
 
         try {
             $this->orderService->createFromCart($user);
-        } catch (\RuntimeException $e) {
+        } catch (DomainException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
         return redirect()->route("order.index")->with('success', "Order created, cart deleted");
@@ -76,7 +77,7 @@ class OrderController extends Controller
         $this->authorize('delete_for_user', $order);
         try {
             $this->orderService->cancel($order);
-        } catch (\RuntimeException $e) {
+        } catch (DomainException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
         return redirect()->back()->with('success', "Order deleted");
@@ -109,7 +110,7 @@ class OrderController extends Controller
     
     try {
         $this->orderService->cancel($order);
-    } catch (\RuntimeException $e) {
+    } catch (DomainException $e) {
         return redirect()->back()->with('error', $e->getMessage());
     }
     return redirect()->back()->with('success', "Order cancelled");

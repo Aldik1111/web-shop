@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\ItemStatus;
 use App\Models\Category;
 use App\Models\Item;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ class CategoryController extends Controller
     }
 
     public function item_by_category($id){
-        $items = Item::where('category_id', $id)->where('status', 'active')->paginate(10);
+        $items = Item::where('category_id', $id)->where('status', ItemStatus::Active)->paginate(10);
         return view('item.index')->with("items", $items);
     }
 

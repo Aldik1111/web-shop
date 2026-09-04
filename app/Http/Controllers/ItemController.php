@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\HasStatus;
+use App\ItemStatus;
 use App\Models\Category;
 use App\Models\Item;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -13,7 +14,7 @@ class ItemController extends Controller
 {
     public function index(Request $request){
 
-        $query = Item::query()->where('status', 'active');
+        $query = Item::query()->where('status', ItemStatus::Active);
 
         if ($request->filled('search')){
             $query->where('name', 'LIKE', '%'.$request->search.'%'); 
@@ -37,7 +38,7 @@ class ItemController extends Controller
     }
 
     public function show($id){
-        $items = Item::where('status', 'active')->findOrFail($id);
+        $items = Item::where('status', ItemStatus::Active)->findOrFail($id);
         return view('item.show', compact('items'));
     }
 
@@ -118,7 +119,7 @@ class ItemController extends Controller
         try{
             $this->authorize('delete', $item);
             // Storage::disk('public')->delete($item->image);
-            $item->status = 'passive';
+            $item->status = ItemStatus::Passive;
             $item->save();
             return redirect()->route('item.index')->with('success', 'Item deleted');
         } catch (AuthorizationException $e) {

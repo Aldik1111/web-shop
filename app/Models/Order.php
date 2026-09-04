@@ -32,6 +32,10 @@ class Order extends Model implements HasStatus
         return $this->belongsTo(User::class);
     }
 
+    public function transaction(){
+        return $this->hasOne(Transactions::class);
+    }
+
     public function isPending(): bool{
         return $this->status->isPending();
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\CartServiceInterface;
+use App\Exceptions\OutOfStockException;
 use App\Models\Cart;
 use App\Models\Item;
 
@@ -28,10 +29,9 @@ class CartController extends Controller
 
         try {
             $this->cartService->add($user, $item);
-        } catch (\RuntimeException $e) {
-            return redirect()->back()->with('error', $e->getMessage());
-        }
-
+        } catch (OutOfStockException|\RuntimeException $e) {
+            return redirect()->back()->with('error', "ERROR");
+        } 
         return redirect()->back()->with('success', "Cart created");
     }
 
@@ -41,7 +41,7 @@ class CartController extends Controller
 
         try {
             $this->cartService->increase($cart);
-        } catch (\RuntimeException $e) {
+        } catch (OutOfStockException|\RuntimeException $e) {
             return redirect()->back()->with('error', $e->getMessage());
         }
 
