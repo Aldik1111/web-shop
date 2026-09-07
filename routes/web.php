@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TransactionsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -65,6 +66,12 @@ Route::middleware(['auth', 'role:store'])->group(function() {
     Route::patch('/order/{id}/complete', [OrderController::class, 'complete'])->name('order.complete');
     Route::patch('/order/{id}/processing', [OrderController::class, 'processing'])->name('order.processing');
     Route::patch('/order/{id}/cancel', [OrderController::class, 'cancel'])->name('order.cancel');
+});
+
+Route::middleware('auth')->group(function(){
+    Route::get('/history', [TransactionsController::class, 'history']) ->name ('transactions.history');
+    Route::get('/deposit', [TransactionsController::class, 'deposit']) ->name ('transactions.deposit');
+    Route::post('/adddeposit', [TransactionsController::class, 'addDeposit'])->name('transactions.addDeposit');
 });
 
 require __DIR__.'/auth.php';

@@ -51,7 +51,7 @@ class OrderService implements OrderServiceInterface
                 'sender_id' => $user->id,
                 'recepient_id' => $store->id,
                 'order_id' => $order->id,
-                'type' => 'payment',
+                'type' => TransactionType::Payment,
                 'amount' => $item->price * $quantity,
             ]); 
             $user->money -= $item->price;
@@ -93,7 +93,7 @@ class OrderService implements OrderServiceInterface
             'sender_id' => $user->id,
             'recepient_id' => $store->id,
             'order_id' => $order->id,
-            'type' => 'payment',
+            'type' => TransactionType::Payment,
             'amount' => $item->price,
         ]); 
         $user->money -= $item->price;
@@ -148,7 +148,7 @@ class OrderService implements OrderServiceInterface
                 'sender_id' => $store->id,
                 'recepient_id' => $user->id,
                 'order_id' => $order->id,
-                'type' => 'refund',
+                'type' => TransactionType::Refund,
                 'amount' => $item->price,
             ]); 
             $user->money += $item->price * $order->quantity;
