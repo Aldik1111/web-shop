@@ -1,58 +1,53 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Web Shop
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**English** | [Русский](README.ru.md)
 
-## About Laravel
+An online marketplace built with Laravel. Stores list products and process orders. Buyers search the catalog, fill a cart and pay from an in-app balance.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## What it does
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Buyer:** searches and sorts products, browses categories, manages a cart, places and cancels orders.
+- **Store:** adds and edits products with images, sees its orders and moves them from pending to processing and complete.
+- **Balance:** both sides see a history of payments, refunds and deposits. The money is simulated, and no real payment system is connected.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Engineering highlights
 
-## Learning Laravel
+- **Stock under concurrent requests:** adding to the cart reserves the product inside a database transaction with row locks (`lockForUpdate`), so two buyers cannot take the last item.
+- **Access rules in one place:** Laravel policies check who can edit a product, change a cart or manage an order. Store pages also have role middleware.
+- **Thin controllers for cart and orders:** the logic lives in `CartService` and `OrderService` behind interfaces, and errors are domain exceptions.
+- **Clear order states:** order statuses, product statuses and roles are PHP enums, and only pending or processing orders can be cancelled.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Stack
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+PHP 8.3+, Laravel 13, PostgreSQL or SQLite · Blade, Tailwind CSS, Alpine.js, Vite · PHPUnit
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Run locally
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Requires PHP 8.3+, Composer and Node.js. SQLite is used by default.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/Aldik1111/web-shop.git
+cd web-shop
+composer run setup
+php artisan storage:link
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Products need a category, and there is no category form yet, so add one from the console:
 
-## Contributing
+```bash
+php artisan tinker --execute="DB::table('categories')->insert(['name' => 'Books', 'description' => 'Printed and digital books']);"
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Start the app:
 
-## Code of Conduct
+```bash
+php artisan serve
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Open http://localhost:8000 and register twice: once as a store to add products, once as a user to buy them.
 
-## Security Vulnerabilities
+To use PostgreSQL, set `DB_CONNECTION=pgsql` and the other `DB_*` values in `.env`, then run `php artisan migrate`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Project status
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+A learning project. The automated tests cover sign-in and profile pages; cart and order logic is not covered yet.
